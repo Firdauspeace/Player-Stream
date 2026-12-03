@@ -1,5 +1,9 @@
 package com.playerstream.app.ui.screens
 
+import com.playerstream.app.ui.components.LocalCompact
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -46,29 +50,37 @@ fun SplitScreen(
     onRight: (StreamApp) -> Unit,
     onStart: () -> Unit,
 ) {
-    ScreenFrame(state, leading = { Text(stringResource(R.string.nav_split), style = MaterialTheme.typography.headlineMedium) }) {
+    val compact = LocalCompact.current
+    ScreenFrame(state, leading = { ScreenTitle(R.string.nav_split) }) {
         Column(Modifier.fillMaxSize()) {
-            Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 16.dp)) {
                 SplitPane(R.string.split_left, state.splitLeft, !canOpen(state.splitLeft, state.status), onLeft, Modifier.weight(1.15f))
                 SplitPane(R.string.split_right, state.splitRight, !canOpen(state.splitRight, state.status), onRight, Modifier.weight(1f))
             }
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(if (compact) 10.dp else 18.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Row(
                     Modifier
-                        .height(60.dp)
+                        .height(if (compact) 48.dp else 60.dp)
                         .clip(CircleShape)
                         .background(Color.White)
                         .clickable(role = Role.Button, onClick = onStart)
-                        .padding(horizontal = 28.dp),
+                        .padding(horizontal = if (compact) 20.dp else 28.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Icon(PsIcons.Split, contentDescription = null, tint = PsColors.Bg, modifier = Modifier.size(20.dp))
                     Text(stringResource(R.string.split_start), style = MaterialTheme.typography.labelLarge, color = PsColors.Bg)
                 }
-                Spacer(Modifier.width(22.dp))
-                Text(stringResource(R.string.split_hint), style = MaterialTheme.typography.bodySmall, color = PsColors.Dim, modifier = Modifier.weight(1f))
+                Spacer(Modifier.width(if (compact) 14.dp else 22.dp))
+                Text(
+                    stringResource(R.string.split_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = PsColors.Dim,
+                    maxLines = if (compact) 2 else Int.MAX_VALUE,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
     }
@@ -76,22 +88,24 @@ fun SplitScreen(
 
 @Composable
 private fun SplitPane(label: Int, app: StreamApp, locked: Boolean, onPick: (StreamApp) -> Unit, modifier: Modifier) {
+    val compact = LocalCompact.current
     Stage(accent = app.accent, modifier = modifier) {
-        Box(Modifier.fillMaxSize().padding(20.dp)) {
+        // Stacked top to bottom so the picker row can never overlap the app name.
+        Column(Modifier.fillMaxSize().padding(if (compact) 12.dp else 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 stringResource(label).uppercase(),
                 style = MaterialTheme.typography.labelSmall,
                 color = PsColors.Muted,
-                modifier = Modifier.align(Alignment.TopStart),
+                modifier = Modifier.align(Alignment.Start),
             )
-            Column(Modifier.align(Alignment.Center).padding(bottom = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                AppIcon(app, size = 96.dp)
-                Spacer(Modifier.height(14.dp))
-                Text(stringResource(app.label), style = MaterialTheme.typography.titleLarge)
-                Spacer(Modifier.height(4.dp))
-                if (locked) LockedLabel() else Text(stringResource(app.subtitle), style = MaterialTheme.typography.bodyMedium, color = PsColors.Muted)
-            }
-            Row(Modifier.align(Alignment.BottomCenter), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Spacer(Modifier.weight(1f))
+            AppIcon(app, size = if (compact) 56.dp else 96.dp)
+            Spacer(Modifier.height(if (compact) 8.dp else 14.dp))
+            Text(stringResource(app.label), style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge, maxLines = 1)
+            Spacer(Modifier.height(4.dp))
+            if (locked) LockedLabel() else Text(stringResource(app.subtitle), style = MaterialTheme.typography.bodyMedium, color = PsColors.Muted, maxLines = 1)
+            Spacer(Modifier.weight(1f))
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp)) {
                 StreamApp.entries.forEach { option -> PickerIcon(option, option == app) { onPick(option) } }
             }
         }
@@ -101,16 +115,17 @@ private fun SplitPane(label: Int, app: StreamApp, locked: Boolean, onPick: (Stre
 @Composable
 private fun PickerIcon(app: StreamApp, selected: Boolean, onClick: () -> Unit) {
     val name = stringResource(app.label)
-    val shape = RoundedCornerShape(16.dp)
+    val compact = LocalCompact.current
+    val shape = RoundedCornerShape(if (compact) 12.dp else 16.dp)
     Box(
         Modifier
-            .size(56.dp)
+            .size(if (compact) 40.dp else 56.dp)
             .clip(shape)
             .then(if (selected) Modifier.border(2.dp, Color.White, shape) else Modifier)
             .clickable(role = Role.RadioButton, onClick = onClick)
             .semantics { this.selected = selected; contentDescription = name },
         contentAlignment = Alignment.Center,
     ) {
-        AppIcon(app, size = 44.dp)
+        AppIcon(app, size = if (compact) 32.dp else 44.dp)
     }
 }

@@ -1,5 +1,8 @@
 package com.playerstream.app.ui.screens
 
+import com.playerstream.app.ui.components.LocalCompact
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -40,12 +43,19 @@ import com.playerstream.app.ui.theme.PsColors
 
 @Composable
 fun HomeScreen(state: UiState, onOpen: (StreamApp) -> Unit) {
-    Column(Modifier.fillMaxSize().padding(start = 40.dp, end = 40.dp, top = 30.dp, bottom = 28.dp)) {
+    val compact = LocalCompact.current
+    val gap = if (compact) 12.dp else 16.dp
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(screenPadding(compact)),
+    ) {
         TopBar(status = state.status, speedKmh = state.speedKmh)
         SectionTitle(stringResource(R.string.section_apps), stringResource(R.string.section_apps_hint))
         StreamApp.entries.chunked(3).forEachIndexed { index, row ->
-            if (index > 0) Spacer(Modifier.height(16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (index > 0) Spacer(Modifier.height(gap))
+            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                 row.forEach { app ->
                     AppTile(
                         app = app,
@@ -61,7 +71,7 @@ fun HomeScreen(state: UiState, onOpen: (StreamApp) -> Unit) {
         if (state.recents.isEmpty()) {
             Text(stringResource(R.string.recent_empty), style = MaterialTheme.typography.bodyLarge, color = PsColors.Dim)
         } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                 state.recents.forEach { app ->
                     RecentCard(app, locked = !canOpen(app, state.status), onClick = { onOpen(app) }, modifier = Modifier.weight(1f))
                 }
@@ -73,7 +83,11 @@ fun HomeScreen(state: UiState, onOpen: (StreamApp) -> Unit) {
 
 @Composable
 private fun SectionTitle(title: String, hint: String?) {
-    Row(Modifier.fillMaxWidth().padding(top = 26.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+    val compact = LocalCompact.current
+    Row(
+        Modifier.fillMaxWidth().padding(top = if (compact) 16.dp else 26.dp, bottom = if (compact) 10.dp else 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = PsColors.Text.copy(alpha = 0.9f))
         Spacer(Modifier.weight(1f))
         if (hint != null) Text(hint, style = MaterialTheme.typography.bodyMedium, color = PsColors.Dim)
@@ -82,40 +96,43 @@ private fun SectionTitle(title: String, hint: String?) {
 
 @Composable
 private fun RecentCard(app: StreamApp, locked: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(22.dp)
+    val compact = LocalCompact.current
+    val shape = RoundedCornerShape(if (compact) 18.dp else 22.dp)
     Row(
         modifier
-            .height(104.dp)
+            .height(if (compact) 76.dp else 104.dp)
             .clip(shape)
             .background(PsColors.Panel)
             .border(1.dp, PsColors.Line, shape)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(12.dp),
+            .padding(if (compact) 10.dp else 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             Modifier
-                .width(128.dp)
-                .height(80.dp)
+                .width(if (compact) 64.dp else 128.dp)
+                .height(if (compact) 56.dp else 80.dp)
                 .clip(RoundedCornerShape(14.dp))
                 .background(Brush.linearGradient(listOf(app.accent.copy(alpha = 0.55f), app.accent.copy(alpha = 0.12f), Color(0xFF0E1116)))),
             contentAlignment = Alignment.Center,
         ) {
-            AppIcon(app, size = 48.dp)
+            AppIcon(app, size = if (compact) 36.dp else 48.dp)
         }
-        Spacer(Modifier.width(16.dp))
+        Spacer(Modifier.width(if (compact) 10.dp else 16.dp))
         Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(Modifier.size(8.dp).clip(CircleShape).background(app.accent))
-                Text(stringResource(app.label).uppercase(), style = MaterialTheme.typography.labelSmall, color = PsColors.Muted, maxLines = 1)
+            if (!compact) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(app.accent))
+                    Text(stringResource(app.label).uppercase(), style = MaterialTheme.typography.labelSmall, color = PsColors.Muted, maxLines = 1)
+                }
+                Spacer(Modifier.height(6.dp))
             }
-            Spacer(Modifier.height(6.dp))
             Text(stringResource(app.label), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(2.dp))
             if (locked) {
                 LockedLabel()
             } else {
-                Text(stringResource(app.subtitle), style = MaterialTheme.typography.bodySmall, color = PsColors.Dim, maxLines = 1)
+                Text(stringResource(app.subtitle), style = MaterialTheme.typography.bodySmall, color = PsColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

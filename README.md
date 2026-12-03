@@ -4,7 +4,7 @@ A clean, minimal Android hub for in-car use: **Google, Google Maps, YouTube, You
 
 ## Pasang / Install
 
-1. Salin `PlayerStream-1.1.apk` ke telefon. / Copy `PlayerStream-1.1.apk` to your phone.
+1. Salin `PlayerStream-1.2.apk` ke telefon. / Copy `PlayerStream-1.2.apk` to your phone.
 2. Buka fail itu dan benarkan "Install unknown apps" bila diminta. / Open it and allow "Install unknown apps" when asked.
 3. Buka Player Stream dan **benarkan lokasi**, supaya mod memandu berfungsi. / Open Player Stream and **allow location** so driving mode works.
 4. Pasang app yang awak nak guna dari Play Store: Google Maps, YouTube, YouTube Music, Netflix, TikTok. Kalau belum dipasang, Player Stream buka Play Store untuk awak. / Install the apps you want from Play Store. If one is missing, Player Stream opens Play Store for you.

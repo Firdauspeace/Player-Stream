@@ -1,5 +1,8 @@
 package com.playerstream.app.ui.components
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -43,10 +46,11 @@ fun AppTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(26.dp)
+    val compact = LocalCompact.current
+    val shape = RoundedCornerShape(if (compact) 20.dp else 26.dp)
     Box(
         modifier
-            .height(132.dp)
+            .then(if (compact) Modifier else Modifier.height(132.dp))
             .clip(shape)
             .background(PsColors.Panel)
             .drawBehind {
@@ -63,6 +67,10 @@ fun AppTile(
             .border(if (focused) 2.dp else 1.dp, if (focused) Color.White.copy(alpha = 0.85f) else PsColors.Line, shape)
             .clickable(role = Role.Button, onClick = onClick),
     ) {
+        if (compact) {
+            CompactTileContent(app, locked)
+            return@Box
+        }
         Row(
             Modifier.fillMaxHeight().padding(start = 22.dp, end = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -83,25 +91,51 @@ fun AppTile(
     }
 }
 
+/** Phone layout: icon and corner button on top, name below, so the name gets the full tile width. */
 @Composable
-fun LockedLabel(modifier: Modifier = Modifier) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Icon(PsIcons.Lock, contentDescription = null, tint = PsColors.Driving, modifier = Modifier.size(13.dp))
-        Text(stringResource(R.string.locked_badge), style = MaterialTheme.typography.bodyMedium, color = PsColors.Driving, maxLines = 1)
+private fun CompactTileContent(app: StreamApp, locked: Boolean) {
+    // Height follows the content, so large phone fonts grow the tile instead of clipping the subtitle.
+    Column(Modifier.fillMaxWidth().padding(14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AppIcon(app, Modifier.alpha(if (locked) 0.4f else 1f), size = 44.dp)
+            Spacer(Modifier.weight(1f))
+            CornerButton(locked, size = 30.dp)
+        }
+        Spacer(Modifier.height(10.dp))
+        Text(stringResource(app.label), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (locked) {
+            LockedLabel()
+        } else {
+            Text(stringResource(app.subtitle), style = MaterialTheme.typography.bodySmall, color = PsColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 
 @Composable
-private fun CornerButton(locked: Boolean) {
+fun LockedLabel(modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Icon(PsIcons.Lock, contentDescription = null, tint = PsColors.Driving, modifier = Modifier.size(13.dp))
+        Text(
+            stringResource(R.string.locked_badge),
+            style = if (LocalCompact.current) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
+            color = PsColors.Driving,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun CornerButton(locked: Boolean, size: Dp = 40.dp) {
     val tint = if (locked) PsColors.Driving else PsColors.Text.copy(alpha = 0.8f)
     Box(
         Modifier
-            .size(40.dp)
+            .size(size)
             .clip(CircleShape)
             .background(if (locked) PsColors.Driving.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.06f))
             .then(if (locked) Modifier.border(1.dp, PsColors.Driving.copy(alpha = 0.35f), CircleShape) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(if (locked) PsIcons.Lock else PsIcons.ArrowUpRight, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
+        Icon(if (locked) PsIcons.Lock else PsIcons.ArrowUpRight, contentDescription = null, tint = tint, modifier = Modifier.size(size * 0.4f))
     }
 }

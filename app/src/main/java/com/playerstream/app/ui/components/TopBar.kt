@@ -1,5 +1,6 @@
 package com.playerstream.app.ui.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,22 +36,32 @@ fun TopBar(
     leading: (@Composable () -> Unit)? = null,
 ) {
     val clock = LocalClock.current
+    val compact = LocalCompact.current
+    val type = MaterialTheme.typography
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        if (leading != null) {
-            leading()
-        } else {
-            Column {
-                if (showGreeting) {
-                    Text(stringResource(greetingFor(clock.hour)), style = MaterialTheme.typography.bodyLarge, color = PsColors.Muted)
+        // The leading slot gets the room left after the status chip and clock, so wide tab bars scroll instead of squashing the clock.
+        Box(Modifier.weight(1f)) {
+            if (leading != null) {
+                leading()
+            } else {
+                Column {
+                    if (showGreeting) {
+                        Text(stringResource(greetingFor(clock.hour)), style = if (compact) type.bodySmall else type.bodyLarge, color = PsColors.Muted, maxLines = 1)
+                    }
+                    Text(stringResource(R.string.app_name), style = if (compact) type.titleLarge else type.headlineMedium, maxLines = 1)
                 }
-                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
             }
         }
-        Spacer(Modifier.weight(1f))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Spacer(Modifier.width(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 10.dp)) {
             StatusChip(status, speedKmh)
-            Spacer(Modifier.width(6.dp))
-            Text(clock.text, style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"))
+            Spacer(Modifier.width(if (compact) 2.dp else 6.dp))
+            Text(
+                clock.text,
+                style = (if (compact) type.titleLarge else type.displaySmall).copy(fontFeatureSettings = "tnum"),
+                maxLines = 1,
+                softWrap = false,
+            )
         }
     }
 }

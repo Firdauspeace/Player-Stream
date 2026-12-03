@@ -1,5 +1,8 @@
 package com.playerstream.app.ui
 
+import com.playerstream.app.ui.components.isCompact
+import com.playerstream.app.ui.components.LocalCompact
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
@@ -84,15 +87,19 @@ fun PlayerStreamScreen(state: UiState, actions: AppActions = AppActions()) {
         }
     }
     Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-        Row(Modifier.fillMaxSize()) {
-            Rail(current = state.destination, onSelect = actions.onNavigate)
-            Box(Modifier.weight(1f).fillMaxSize()) {
-                when (state.destination) {
-                    Destination.HOME -> HomeScreen(state, actions.onOpen)
-                    Destination.SINGLE -> SingleScreen(state, actions.onSelectSingle, actions.onOpen)
-                    Destination.GOOGLE -> GoogleScreen(state, actions.onSelectSingle) { actions.onNavigate(Destination.HOME) }
-                    Destination.SPLIT -> SplitScreen(state, actions.onSplitLeft, actions.onSplitRight, actions.onStartSplit)
-                    Destination.SETTINGS -> SettingsScreen(state, actions.onLanguage, actions.onSplitLeft, actions.onSplitRight, actions.onSpeed, actions.onHomeAddress, actions.onWorkAddress)
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            CompositionLocalProvider(LocalCompact provides isCompact(maxWidth, maxHeight)) {
+                Row(Modifier.fillMaxSize()) {
+                    Rail(current = state.destination, onSelect = actions.onNavigate)
+                    Box(Modifier.weight(1f).fillMaxSize()) {
+                        when (state.destination) {
+                            Destination.HOME -> HomeScreen(state, actions.onOpen)
+                            Destination.SINGLE -> SingleScreen(state, actions.onSelectSingle, actions.onOpen)
+                            Destination.GOOGLE -> GoogleScreen(state, actions.onSelectSingle) { actions.onNavigate(Destination.HOME) }
+                            Destination.SPLIT -> SplitScreen(state, actions.onSplitLeft, actions.onSplitRight, actions.onStartSplit)
+                            Destination.SETTINGS -> SettingsScreen(state, actions.onLanguage, actions.onSplitLeft, actions.onSplitRight, actions.onSpeed, actions.onHomeAddress, actions.onWorkAddress)
+                        }
+                    }
                 }
             }
         }

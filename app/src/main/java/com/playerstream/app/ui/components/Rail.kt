@@ -31,20 +31,22 @@ enum class Destination { HOME, SPLIT, SINGLE, SETTINGS, GOOGLE }
 
 @Composable
 fun Rail(current: Destination, onSelect: (Destination) -> Unit, modifier: Modifier = Modifier) {
+    val compact = LocalCompact.current
+    val gap = if (compact) 6.dp else 14.dp
     Column(
         modifier
-            .width(96.dp)
+            .width(if (compact) 72.dp else 96.dp)
             .fillMaxHeight()
             .drawBehind { drawLine(PsColors.Line, Offset(size.width, 0f), Offset(size.width, size.height), 1.dp.toPx()) }
-            .padding(vertical = 28.dp),
+            .padding(vertical = if (compact) 14.dp else 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Logo()
-        Spacer(Modifier.height(36.dp))
+        Logo(if (compact) 40 else 52)
+        Spacer(Modifier.height(if (compact) 16.dp else 36.dp))
         RailItem(PsIcons.Home, R.string.nav_home, current == Destination.HOME) { onSelect(Destination.HOME) }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(gap))
         RailItem(PsIcons.Split, R.string.nav_split, current == Destination.SPLIT) { onSelect(Destination.SPLIT) }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(gap))
         RailItem(PsIcons.Single, R.string.nav_single, current == Destination.SINGLE || current == Destination.GOOGLE) {
             onSelect(Destination.SINGLE)
         }
@@ -68,10 +70,11 @@ fun Logo(size: Int = 52) {
 
 @Composable
 private fun RailItem(icon: ImageVector, label: Int, active: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
+    val compact = LocalCompact.current
+    val shape = RoundedCornerShape(if (compact) 14.dp else 18.dp)
     Box(
         Modifier
-            .size(60.dp)
+            .size(if (compact) 48.dp else 60.dp)
             .clip(shape)
             .then(if (active) Modifier.background(PsColors.Panel2).border(1.dp, PsColors.Line, shape) else Modifier)
             .clickable(role = Role.Tab, onClick = onClick),
@@ -81,7 +84,7 @@ private fun RailItem(icon: ImageVector, label: Int, active: Boolean, onClick: ()
             icon,
             contentDescription = stringResource(label),
             tint = if (active) PsColors.Text else PsColors.Dim,
-            modifier = Modifier.size(26.dp),
+            modifier = Modifier.size(if (compact) 22.dp else 26.dp),
         )
     }
 }

@@ -32,17 +32,18 @@ fun StatusChip(status: DriveStatus, speedKmh: Int?, modifier: Modifier = Modifie
             )
         DriveStatus.LOCATION_OFF -> PsColors.Dim to stringResource(R.string.status_location_off)
     }
+    val compact = LocalCompact.current
     Row(
         modifier
-            .height(44.dp)
+            .height(if (compact) 34.dp else 44.dp)
             .clip(CircleShape)
             .background(PsColors.Panel)
             .border(1.dp, PsColors.Line, CircleShape)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = if (compact) 12.dp else 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(Modifier.size(8.dp).shadow(6.dp, CircleShape, ambientColor = dot, spotColor = dot).clip(CircleShape).background(dot))
-        Text(text, style = MaterialTheme.typography.bodyLarge, color = PsColors.Text.copy(alpha = 0.85f))
+        Text(text, style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyLarge, color = PsColors.Text.copy(alpha = 0.85f), maxLines = 1)
     }
 }

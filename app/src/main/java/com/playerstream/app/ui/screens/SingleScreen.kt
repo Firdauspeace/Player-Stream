@@ -1,5 +1,8 @@
 package com.playerstream.app.ui.screens
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.PaddingValues
+import com.playerstream.app.ui.components.LocalCompact
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -75,9 +78,10 @@ fun GoogleScreen(state: UiState, onSelect: (StreamApp) -> Unit, onBack: () -> Un
 /** Top bar with a custom leading slot plus a full-height content area, as in the mockup's inner screens. */
 @Composable
 fun ScreenFrame(state: UiState, leading: @Composable () -> Unit, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(start = 40.dp, end = 40.dp, top = 30.dp, bottom = 28.dp)) {
+    val compact = LocalCompact.current
+    Column(Modifier.fillMaxSize().padding(screenPadding(compact))) {
         TopBar(status = state.status, speedKmh = state.speedKmh, leading = leading)
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(if (compact) 12.dp else 20.dp))
         Box(Modifier.weight(1f).fillMaxWidth()) { content() }
     }
 }
@@ -109,12 +113,13 @@ fun Stage(accent: Color, modifier: Modifier = Modifier, content: @Composable () 
 
 @Composable
 fun AppLaunchPanel(app: StreamApp, locked: Boolean, onOpen: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        AppIcon(app, size = 120.dp)
-        Spacer(Modifier.height(20.dp))
-        Text(stringResource(app.label), style = MaterialTheme.typography.headlineMedium)
-        Text(stringResource(app.subtitle), style = MaterialTheme.typography.bodyLarge, color = PsColors.Muted)
-        Spacer(Modifier.height(28.dp))
+    val compact = LocalCompact.current
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 16.dp)) {
+        AppIcon(app, size = if (compact) 72.dp else 120.dp)
+        Spacer(Modifier.height(if (compact) 10.dp else 20.dp))
+        Text(stringResource(app.label), style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium)
+        Text(stringResource(app.subtitle), style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge, color = PsColors.Muted)
+        Spacer(Modifier.height(if (compact) 14.dp else 28.dp))
         if (locked) {
             Row(
                 Modifier
@@ -131,7 +136,7 @@ fun AppLaunchPanel(app: StreamApp, locked: Boolean, onOpen: () -> Unit) {
         } else {
             Row(
                 Modifier
-                    .height(60.dp)
+                    .height(if (compact) 48.dp else 60.dp)
                     .clip(CircleShape)
                     .background(Color.White)
                     .clickable(role = Role.Button, onClick = onOpen)
@@ -164,3 +169,15 @@ private fun BackChip(onBack: () -> Unit) {
         Text(stringResource(R.string.web_back), style = MaterialTheme.typography.bodyLarge)
     }
 }
+
+/** Outer padding of every screen; tighter on phones. */
+fun screenPadding(compact: Boolean): PaddingValues =
+    if (compact) PaddingValues(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 12.dp)
+    else PaddingValues(start = 40.dp, end = 40.dp, top = 30.dp, bottom = 28.dp)
+
+@Composable
+fun ScreenTitle(@StringRes text: Int) = Text(
+    stringResource(text),
+    style = if (LocalCompact.current) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
+    maxLines = 1,
+)
