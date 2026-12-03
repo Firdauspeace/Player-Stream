@@ -17,7 +17,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [35])
+@Config(sdk = [35, 36])
 class DrivingMonitorTest {
     private val app: Application = ApplicationProvider.getApplicationContext()
     private val lm = app.getSystemService(Context.LOCATION_SERVICE) as LocationManager

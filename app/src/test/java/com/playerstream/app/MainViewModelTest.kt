@@ -27,7 +27,7 @@ class FakeOpener : AppOpener {
 }
 
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [35])
+@Config(sdk = [35, 36])
 class MainViewModelTest {
     @get:Rule val main = MainDispatcherRule()
 

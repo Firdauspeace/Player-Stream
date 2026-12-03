@@ -19,7 +19,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w1280dp-h720dp-land-xhdpi", sdk = [35])
+@Config(qualifiers = "w1280dp-h720dp-land-xhdpi", sdk = [35, 36])
 class HomeScreenshotTest {
     @get:Rule val compose = createComposeRule()
 
