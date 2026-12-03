@@ -45,4 +45,16 @@
     <string name="speed_value">%1$d km/j</string>
     <string name="location_rationale">Benarkan lokasi supaya app video dikunci semasa memandu.</string>
     <string name="web_back">Kembali</string>
+    <string name="car_home">Rumah</string>
+    <string name="car_work">Kerja</string>
+    <string name="car_petrol">Stesen minyak</string>
+    <string name="car_food">Makan</string>
+    <string name="car_mosque">Masjid &amp; surau</string>
+    <string name="car_address_missing_title">Alamat belum ditetapkan</string>
+    <string name="car_address_missing_home">Tetapkan alamat rumah dalam Player Stream di telefon: Tetapan, Alamat rumah.</string>
+    <string name="car_address_missing_work">Tetapkan alamat kerja dalam Player Stream di telefon: Tetapan, Alamat kerja.</string>
+    <string name="settings_car_home">Alamat rumah</string>
+    <string name="settings_car_work">Alamat kerja</string>
+    <string name="settings_car_home_hint">Alamat rumah untuk skrin kereta</string>
+    <string name="settings_car_work_hint">Alamat kerja untuk skrin kereta</string>
 </resources>

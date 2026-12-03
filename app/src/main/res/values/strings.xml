@@ -45,4 +45,16 @@
     <string name="speed_value">%1$d km/h</string>
     <string name="location_rationale">Allow location so video apps lock while driving.</string>
     <string name="web_back">Back</string>
+    <string name="car_home">Home</string>
+    <string name="car_work">Work</string>
+    <string name="car_petrol">Petrol station</string>
+    <string name="car_food">Food</string>
+    <string name="car_mosque">Mosque &amp; surau</string>
+    <string name="car_address_missing_title">Address not set</string>
+    <string name="car_address_missing_home">Set your home address in Player Stream on your phone: Settings, Home address.</string>
+    <string name="car_address_missing_work">Set your work address in Player Stream on your phone: Settings, Work address.</string>
+    <string name="settings_car_home">Home address</string>
+    <string name="settings_car_work">Work address</string>
+    <string name="settings_car_home_hint">Home address on the car screen</string>
+    <string name="settings_car_work_hint">Work address on the car screen</string>
 </resources>

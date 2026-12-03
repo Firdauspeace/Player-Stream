@@ -20,6 +20,16 @@ class SettingsStoreTest {
         assertEquals(StreamApp.YOUTUBE, s.splitRight)
         assertEquals(10, s.speedThresholdKmh)
         assertEquals(emptyList<StreamApp>(), s.recents)
+        assertEquals("", s.homeAddress)
+        assertEquals("", s.workAddress)
+    }
+
+    @Test fun addressesRoundTrip() {
+        val s = SettingsStore(ctx)
+        s.homeAddress = "No 5, Jalan Mawar"
+        s.workAddress = "Menara KL"
+        assertEquals("No 5, Jalan Mawar", SettingsStore(ctx).homeAddress)
+        assertEquals("Menara KL", SettingsStore(ctx).workAddress)
     }
 
     @Test fun recentsRoundTripAndDropUnknownIds() {

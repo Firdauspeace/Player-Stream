@@ -45,6 +45,8 @@ data class AppActions(
     val onStartSplit: () -> Unit = {},
     val onLanguage: (String) -> Unit = {},
     val onSpeed: (Int) -> Unit = {},
+    val onHomeAddress: (String) -> Unit = {},
+    val onWorkAddress: (String) -> Unit = {},
     val onConsumeMessage: () -> Unit = {},
 )
 
@@ -61,6 +63,8 @@ fun PlayerStreamApp(vm: MainViewModel) {
             onStartSplit = vm::startSplit,
             onLanguage = vm::setLanguage,
             onSpeed = vm::setSpeedThreshold,
+            onHomeAddress = vm::setHomeAddress,
+            onWorkAddress = vm::setWorkAddress,
             onConsumeMessage = vm::consumeMessage,
         )
     }
@@ -88,7 +92,7 @@ fun PlayerStreamScreen(state: UiState, actions: AppActions = AppActions()) {
                     Destination.SINGLE -> SingleScreen(state, actions.onSelectSingle, actions.onOpen)
                     Destination.GOOGLE -> GoogleScreen(state, actions.onSelectSingle) { actions.onNavigate(Destination.HOME) }
                     Destination.SPLIT -> SplitScreen(state, actions.onSplitLeft, actions.onSplitRight, actions.onStartSplit)
-                    Destination.SETTINGS -> SettingsScreen(state, actions.onLanguage, actions.onSplitLeft, actions.onSplitRight, actions.onSpeed)
+                    Destination.SETTINGS -> SettingsScreen(state, actions.onLanguage, actions.onSplitLeft, actions.onSplitRight, actions.onSpeed, actions.onHomeAddress, actions.onWorkAddress)
                 }
             }
         }

@@ -148,4 +148,14 @@ class MainViewModelTest {
         v.setSpeedThreshold(20)
         assertEquals(listOf(20), forwarded)
     }
+
+    @Test fun addressesLoadFromSettingsAndPersistOnEdit() {
+        settings.homeAddress = "Shah Alam"
+        assertEquals("Shah Alam", vm.state.value.homeAddress)
+        vm.setHomeAddress("No 5, Jalan Mawar")
+        vm.setWorkAddress("Menara KL")
+        assertEquals("No 5, Jalan Mawar", settings.homeAddress)
+        assertEquals("Menara KL", settings.workAddress)
+        assertEquals("Menara KL", vm.state.value.workAddress)
+    }
 }

@@ -13,8 +13,8 @@ android {
         applicationId = "com.playerstream.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
 
     buildFeatures { compose = true }
@@ -30,7 +30,7 @@ android {
 }
 
 base {
-    archivesName.set("PlayerStream-1.0")
+    archivesName.set("PlayerStream-1.1")
 }
 
 kotlin {
@@ -48,6 +48,7 @@ dependencies {
     implementation(libs.compose.ui.graphics)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3)
+    implementation(libs.androidx.car.app)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
 
@@ -60,4 +61,5 @@ dependencies {
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.roborazzi.junit.rule)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.androidx.car.app.testing)
 }

@@ -31,6 +31,8 @@ data class UiState(
     val speedThresholdKmh: Int = 10,
     val language: String = LanguageManager.EN,
     val selectedSingle: StreamApp = StreamApp.YOUTUBE,
+    val homeAddress: String = "",
+    val workAddress: String = "",
     @StringRes val message: Int? = null,
 )
 
@@ -51,6 +53,8 @@ class MainViewModel(
             splitRight = settings.splitRight,
             speedThresholdKmh = settings.speedThresholdKmh,
             language = initialLanguage,
+            homeAddress = settings.homeAddress,
+            workAddress = settings.workAddress,
         ),
     )
 
@@ -120,6 +124,17 @@ class MainViewModel(
         settings.speedThresholdKmh = kmh
         local.update { it.copy(speedThresholdKmh = kmh) }
         onThresholdChanged(kmh)
+    }
+
+    /** Saved as typed; the car screen trims it when navigating. */
+    fun setHomeAddress(text: String) {
+        settings.homeAddress = text
+        local.update { it.copy(homeAddress = text) }
+    }
+
+    fun setWorkAddress(text: String) {
+        settings.workAddress = text
+        local.update { it.copy(workAddress = text) }
     }
 
     fun showMessage(@StringRes message: Int) = local.update { it.copy(message = message) }

@@ -13,8 +13,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,6 +32,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.playerstream.app.MainViewModel
 import com.playerstream.app.R
@@ -43,9 +49,11 @@ fun SettingsScreen(
     onSplitLeft: (StreamApp) -> Unit,
     onSplitRight: (StreamApp) -> Unit,
     onSpeed: (Int) -> Unit,
+    onHomeAddress: (String) -> Unit = {},
+    onWorkAddress: (String) -> Unit = {},
 ) {
     ScreenFrame(state, leading = { Text(stringResource(R.string.nav_settings), style = MaterialTheme.typography.headlineMedium) }) {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             SettingCard(stringResource(R.string.settings_language)) {
                 Segmented(
                     options = listOf(LanguageManager.EN to stringResource(R.string.lang_en), LanguageManager.MS to stringResource(R.string.lang_ms)),
@@ -69,6 +77,12 @@ fun SettingsScreen(
                     onSelect = onSpeed,
                 )
             }
+            SettingCard(stringResource(R.string.settings_car_home)) {
+                AddressField(state.homeAddress, stringResource(R.string.settings_car_home_hint), onHomeAddress)
+            }
+            SettingCard(stringResource(R.string.settings_car_work)) {
+                AddressField(state.workAddress, stringResource(R.string.settings_car_work_hint), onWorkAddress)
+            }
         }
     }
 }
@@ -89,6 +103,29 @@ private fun SettingCard(title: String, control: @Composable () -> Unit) {
         Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
         control()
     }
+}
+
+@Composable
+private fun AddressField(value: String, hint: String, onChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        placeholder = { Text(hint, color = PsColors.Muted) },
+        singleLine = true,
+        textStyle = MaterialTheme.typography.bodyLarge,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+        shape = RoundedCornerShape(16.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = Color.White,
+            unfocusedBorderColor = PsColors.Line,
+            cursorColor = Color.White,
+            focusedTextColor = PsColors.Text,
+            unfocusedTextColor = PsColors.Text,
+            focusedContainerColor = PsColors.Panel2,
+            unfocusedContainerColor = PsColors.Panel2,
+        ),
+        modifier = Modifier.width(560.dp),
+    )
 }
 
 @Composable
