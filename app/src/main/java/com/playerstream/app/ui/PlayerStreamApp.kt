@@ -1,0 +1,77 @@
+package com.playerstream.app.ui
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.playerstream.app.MainViewModel
+import com.playerstream.app.UiState
+import com.playerstream.app.apps.StreamApp
+import com.playerstream.app.ui.components.Destination
+import com.playerstream.app.ui.components.LocalClock
+import com.playerstream.app.ui.components.Rail
+import com.playerstream.app.ui.components.rememberLiveClock
+import com.playerstream.app.ui.screens.HomeScreen
+import com.playerstream.app.ui.theme.PsColors
+
+/** Every user action the screens can raise. Defaults are no-ops so previews/tests stay short. */
+data class AppActions(
+    val onNavigate: (Destination) -> Unit = {},
+    val onOpen: (StreamApp) -> Unit = {},
+    val onConsumeMessage: () -> Unit = {},
+)
+
+@Composable
+fun PlayerStreamApp(vm: MainViewModel) {
+    val state by vm.state.collectAsStateWithLifecycle()
+    val actions = remember(vm) {
+        AppActions(
+            onNavigate = vm::navigate,
+            onOpen = vm::openApp,
+            onConsumeMessage = vm::consumeMessage,
+        )
+    }
+    CompositionLocalProvider(LocalClock provides rememberLiveClock()) {
+        PlayerStreamScreen(state, actions)
+    }
+}
+
+@Composable
+fun PlayerStreamScreen(state: UiState, actions: AppActions = AppActions()) {
+    val snackbar = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    LaunchedEffect(state.message) {
+        state.message?.let {
+            snackbar.showSnackbar(context.getString(it))
+            actions.onConsumeMessage()
+        }
+    }
+    Box(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxSize()) {
+            Rail(current = state.destination, onSelect = actions.onNavigate)
+            Box(Modifier.weight(1f).fillMaxSize()) {
+                when (state.destination) {
+                    Destination.HOME -> HomeScreen(state, actions.onOpen)
+                    else -> HomeScreen(state, actions.onOpen)
+                }
+            }
+        }
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(24.dp)) {
+            Snackbar(containerColor = PsColors.Panel2, contentColor = PsColors.Text) { Text(it.visuals.message) }
+        }
+    }
+}

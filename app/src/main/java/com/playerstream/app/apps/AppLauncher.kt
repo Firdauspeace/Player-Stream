@@ -5,11 +5,11 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 
-class AppLauncher(private val context: Context) {
+class AppLauncher(private val context: Context) : AppOpener {
 
     fun isInstalled(pkg: String): Boolean = context.packageManager.getLaunchIntentForPackage(pkg) != null
 
-    fun launch(app: StreamApp, adjacent: Boolean = false): LaunchTarget {
+    override fun launch(app: StreamApp, adjacent: Boolean): LaunchTarget {
         val target = resolveLaunchTarget(app, ::isInstalled)
         when (target) {
             LaunchTarget.InApp -> Unit
