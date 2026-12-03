@@ -28,6 +28,7 @@ import com.playerstream.app.ui.components.rememberLiveClock
 import com.playerstream.app.ui.screens.GoogleScreen
 import com.playerstream.app.ui.screens.HomeScreen
 import com.playerstream.app.ui.screens.SingleScreen
+import com.playerstream.app.ui.screens.SplitScreen
 import com.playerstream.app.ui.theme.PsColors
 
 /** Every user action the screens can raise. Defaults are no-ops so previews/tests stay short. */
@@ -35,6 +36,9 @@ data class AppActions(
     val onNavigate: (Destination) -> Unit = {},
     val onOpen: (StreamApp) -> Unit = {},
     val onSelectSingle: (StreamApp) -> Unit = {},
+    val onSplitLeft: (StreamApp) -> Unit = {},
+    val onSplitRight: (StreamApp) -> Unit = {},
+    val onStartSplit: () -> Unit = {},
     val onConsumeMessage: () -> Unit = {},
 )
 
@@ -46,6 +50,9 @@ fun PlayerStreamApp(vm: MainViewModel) {
             onNavigate = vm::navigate,
             onOpen = vm::openApp,
             onSelectSingle = vm::selectSingle,
+            onSplitLeft = vm::setSplitLeft,
+            onSplitRight = vm::setSplitRight,
+            onStartSplit = vm::startSplit,
             onConsumeMessage = vm::consumeMessage,
         )
     }
@@ -72,6 +79,7 @@ fun PlayerStreamScreen(state: UiState, actions: AppActions = AppActions()) {
                     Destination.HOME -> HomeScreen(state, actions.onOpen)
                     Destination.SINGLE -> SingleScreen(state, actions.onSelectSingle, actions.onOpen)
                     Destination.GOOGLE -> GoogleScreen(state, actions.onSelectSingle) { actions.onNavigate(Destination.HOME) }
+                    Destination.SPLIT -> SplitScreen(state, actions.onSplitLeft, actions.onSplitRight, actions.onStartSplit)
                     else -> HomeScreen(state, actions.onOpen)
                 }
             }

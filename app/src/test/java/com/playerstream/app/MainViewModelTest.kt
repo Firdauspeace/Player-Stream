@@ -90,4 +90,37 @@ class MainViewModelTest {
         vm.selectSingle(StreamApp.TIKTOK)
         assertEquals(StreamApp.TIKTOK, vm.state.value.selectedSingle)
     }
+
+    @Test fun splitWithVideoWhileDrivingIsBlocked() {
+        status.value = DriveStatus.DRIVING
+        vm.startSplit()
+        assertTrue(opener.calls.isEmpty())
+        assertEquals(R.string.locked_message, vm.state.value.message)
+    }
+
+    @Test fun splitLaunchesLeftAdjacentThenRight() {
+        status.value = DriveStatus.DRIVING
+        vm.setSplitRight(StreamApp.YOUTUBE_MUSIC)
+        vm.startSplit()
+        assertEquals(listOf(StreamApp.MAPS to true), opener.calls)
+        main.dispatcher.scheduler.advanceTimeBy(601)
+        assertEquals(listOf(StreamApp.MAPS to true, StreamApp.YOUTUBE_MUSIC to false), opener.calls)
+        assertEquals(listOf(StreamApp.YOUTUBE_MUSIC, StreamApp.MAPS), vm.state.value.recents)
+    }
+
+    @Test fun splitWithGoogleKeepsPlayerStreamAsGoogleSide() {
+        vm.setSplitLeft(StreamApp.GOOGLE)
+        vm.startSplit()
+        main.dispatcher.scheduler.advanceTimeBy(601)
+        assertEquals(listOf(StreamApp.YOUTUBE to true), opener.calls)
+        assertEquals(Destination.GOOGLE, vm.state.value.destination)
+    }
+
+    @Test fun choosingOtherSidesAppSwapsAndPersists() {
+        vm.setSplitLeft(StreamApp.YOUTUBE)
+        assertEquals(StreamApp.YOUTUBE, vm.state.value.splitLeft)
+        assertEquals(StreamApp.MAPS, vm.state.value.splitRight)
+        assertEquals(StreamApp.YOUTUBE, SettingsStore(ctx).splitLeft)
+        assertEquals(StreamApp.MAPS, SettingsStore(ctx).splitRight)
+    }
 }

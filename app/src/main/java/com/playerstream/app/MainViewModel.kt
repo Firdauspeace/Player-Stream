@@ -5,18 +5,21 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.playerstream.app.apps.AppOpener
 import com.playerstream.app.apps.DriveStatus
+import com.playerstream.app.apps.SplitPair
 import com.playerstream.app.apps.StreamApp
 import com.playerstream.app.apps.canOpen
 import com.playerstream.app.settings.LanguageManager
 import com.playerstream.app.settings.SettingsStore
 import com.playerstream.app.settings.pushRecent
 import com.playerstream.app.ui.components.Destination
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 data class UiState(
     val destination: Destination = Destination.HOME,
@@ -70,9 +73,49 @@ class MainViewModel(
         it.copy(selectedSingle = app, destination = dest)
     }
 
+    fun setSplitLeft(app: StreamApp) = setSplit(SplitPair(local.value.splitLeft, local.value.splitRight).withLeft(app))
+
+    fun setSplitRight(app: StreamApp) = setSplit(SplitPair(local.value.splitLeft, local.value.splitRight).withRight(app))
+
+    private fun setSplit(pair: SplitPair) {
+        settings.splitLeft = pair.left
+        settings.splitRight = pair.right
+        local.update { it.copy(splitLeft = pair.left, splitRight = pair.right) }
+    }
+
+    /**
+     * Opens the pair side by side. The first app is launched adjacent (Android splits the screen with
+     * Player Stream), then the second opens in Player Stream's half. Google stays inside Player Stream.
+     */
+    fun startSplit() {
+        val left = local.value.splitLeft
+        val right = local.value.splitRight
+        if (!canOpen(left, status.value) || !canOpen(right, status.value)) {
+            showMessage(R.string.locked_message)
+            return
+        }
+        rememberOpened(left)
+        rememberOpened(right)
+        when (StreamApp.GOOGLE) {
+            left -> { launcher.launch(right, true); navigate(Destination.GOOGLE) }
+            right -> { launcher.launch(left, true); navigate(Destination.GOOGLE) }
+            else -> {
+                launcher.launch(left, true)
+                viewModelScope.launch {
+                    delay(SECOND_APP_DELAY_MS)
+                    launcher.launch(right, false)
+                }
+            }
+        }
+    }
+
     fun showMessage(@StringRes message: Int) = local.update { it.copy(message = message) }
 
     fun consumeMessage() = local.update { it.copy(message = null) }
+
+    private companion object {
+        const val SECOND_APP_DELAY_MS = 600L
+    }
 
     private fun rememberOpened(app: StreamApp) {
         val recents = pushRecent(local.value.recents, app)
