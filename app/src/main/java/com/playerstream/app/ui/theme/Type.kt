@@ -20,7 +20,7 @@ private val base = TextStyle(fontFamily = Inter, color = PsColors.Text)
 val PsTypography = Typography(
     displaySmall = base.copy(fontSize = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.6).sp),
     headlineMedium = base.copy(fontSize = 32.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.6).sp),
-    titleLarge = base.copy(fontSize = 22.sp, fontWeight = FontWeight.SemiBold),
+    titleLarge = base.copy(fontSize = 21.sp, fontWeight = FontWeight.SemiBold),
     titleMedium = base.copy(fontSize = 18.sp, fontWeight = FontWeight.SemiBold),
     titleSmall = base.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
     bodyLarge = base.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium),
