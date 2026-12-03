@@ -1,4 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Player Stream</string>
+    <string name="app_google">Google</string>
+    <string name="app_google_sub">Search &amp; web</string>
+    <string name="app_maps">Maps</string>
+    <string name="app_maps_sub">Navigation</string>
+    <string name="app_youtube">YouTube</string>
+    <string name="app_youtube_sub">Videos</string>
+    <string name="app_ytmusic">YouTube Music</string>
+    <string name="app_ytmusic_sub">Songs &amp; playlists</string>
+    <string name="app_netflix">Netflix</string>
+    <string name="app_netflix_sub">Movies &amp; series</string>
+    <string name="app_tiktok">TikTok</string>
+    <string name="app_tiktok_sub">Short videos</string>
 </resources>
