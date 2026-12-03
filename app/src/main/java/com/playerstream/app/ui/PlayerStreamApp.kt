@@ -27,6 +27,7 @@ import com.playerstream.app.ui.components.Rail
 import com.playerstream.app.ui.components.rememberLiveClock
 import com.playerstream.app.ui.screens.GoogleScreen
 import com.playerstream.app.ui.screens.HomeScreen
+import com.playerstream.app.ui.screens.SettingsScreen
 import com.playerstream.app.ui.screens.SingleScreen
 import com.playerstream.app.ui.screens.SplitScreen
 import com.playerstream.app.ui.theme.PsColors
@@ -39,6 +40,8 @@ data class AppActions(
     val onSplitLeft: (StreamApp) -> Unit = {},
     val onSplitRight: (StreamApp) -> Unit = {},
     val onStartSplit: () -> Unit = {},
+    val onLanguage: (String) -> Unit = {},
+    val onSpeed: (Int) -> Unit = {},
     val onConsumeMessage: () -> Unit = {},
 )
 
@@ -53,6 +56,8 @@ fun PlayerStreamApp(vm: MainViewModel) {
             onSplitLeft = vm::setSplitLeft,
             onSplitRight = vm::setSplitRight,
             onStartSplit = vm::startSplit,
+            onLanguage = vm::setLanguage,
+            onSpeed = vm::setSpeedThreshold,
             onConsumeMessage = vm::consumeMessage,
         )
     }
@@ -80,7 +85,7 @@ fun PlayerStreamScreen(state: UiState, actions: AppActions = AppActions()) {
                     Destination.SINGLE -> SingleScreen(state, actions.onSelectSingle, actions.onOpen)
                     Destination.GOOGLE -> GoogleScreen(state, actions.onSelectSingle) { actions.onNavigate(Destination.HOME) }
                     Destination.SPLIT -> SplitScreen(state, actions.onSplitLeft, actions.onSplitRight, actions.onStartSplit)
-                    else -> HomeScreen(state, actions.onOpen)
+                    Destination.SETTINGS -> SettingsScreen(state, actions.onLanguage, actions.onSplitLeft, actions.onSplitRight, actions.onSpeed)
                 }
             }
         }

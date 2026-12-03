@@ -41,6 +41,7 @@ class MainViewModel(
     speed: StateFlow<Int?>,
     private val applyLanguage: (String) -> Unit = LanguageManager::apply,
     initialLanguage: String = LanguageManager.EN,
+    private val onThresholdChanged: (Int) -> Unit = {},
 ) : ViewModel() {
 
     private val local = MutableStateFlow(
@@ -109,12 +110,25 @@ class MainViewModel(
         }
     }
 
+    fun setLanguage(tag: String) {
+        local.update { it.copy(language = tag) }
+        applyLanguage(tag)
+    }
+
+    fun setSpeedThreshold(kmh: Int) {
+        if (kmh !in SPEED_OPTIONS) return
+        settings.speedThresholdKmh = kmh
+        local.update { it.copy(speedThresholdKmh = kmh) }
+        onThresholdChanged(kmh)
+    }
+
     fun showMessage(@StringRes message: Int) = local.update { it.copy(message = message) }
 
     fun consumeMessage() = local.update { it.copy(message = null) }
 
-    private companion object {
-        const val SECOND_APP_DELAY_MS = 600L
+    companion object {
+        val SPEED_OPTIONS = listOf(5, 10, 15, 20)
+        private const val SECOND_APP_DELAY_MS = 600L
     }
 
     private fun rememberOpened(app: StreamApp) {

@@ -123,4 +123,29 @@ class MainViewModelTest {
         assertEquals(StreamApp.YOUTUBE, SettingsStore(ctx).splitLeft)
         assertEquals(StreamApp.MAPS, SettingsStore(ctx).splitRight)
     }
+
+    @Test fun setLanguageAppliesAndUpdatesState() {
+        vm.setLanguage("ms")
+        assertEquals(listOf("ms"), languages)
+        assertEquals("ms", vm.state.value.language)
+    }
+
+    @Test fun setSpeedThresholdPersistsAllowedValues() {
+        vm.setSpeedThreshold(15)
+        assertEquals(15, vm.state.value.speedThresholdKmh)
+        assertEquals(15, SettingsStore(ctx).speedThresholdKmh)
+    }
+
+    @Test fun setSpeedThresholdIgnoresOtherValues() {
+        vm.setSpeedThreshold(7)
+        assertEquals(10, vm.state.value.speedThresholdKmh)
+        assertEquals(10, SettingsStore(ctx).speedThresholdKmh)
+    }
+
+    @Test fun speedThresholdChangeIsForwarded() {
+        val forwarded = mutableListOf<Int>()
+        val v = MainViewModel(settings, opener, status, speed, applyLanguage = {}, onThresholdChanged = { forwarded += it })
+        v.setSpeedThreshold(20)
+        assertEquals(listOf(20), forwarded)
+    }
 }

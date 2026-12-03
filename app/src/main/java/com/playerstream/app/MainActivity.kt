@@ -28,6 +28,7 @@ class MainActivity : AppCompatActivity() {
                     status = a.drivingMonitor.status,
                     speed = a.drivingMonitor.speedKmh,
                     initialLanguage = LanguageManager.current(),
+                    onThresholdChanged = { a.drivingMonitor.setThreshold(it.toFloat()) },
                 )
             }
         }
