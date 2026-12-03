@@ -15,7 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.playerstream.app.MainViewModel
@@ -69,10 +69,10 @@ fun PlayerStreamApp(vm: MainViewModel) {
 @Composable
 fun PlayerStreamScreen(state: UiState, actions: AppActions = AppActions()) {
     val snackbar = remember { SnackbarHostState() }
-    val context = LocalContext.current
+    val resources = LocalResources.current
     LaunchedEffect(state.message) {
         state.message?.let {
-            snackbar.showSnackbar(context.getString(it))
+            snackbar.showSnackbar(resources.getString(it))
             actions.onConsumeMessage()
         }
     }
