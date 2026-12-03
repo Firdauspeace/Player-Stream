@@ -14,7 +14,23 @@ class DrivingDetector(
 
     private var candidateSince: Long? = null
 
+    private var stale = false
+
+    /**
+     * Call when readings stopped for a while (app was in the background). The next reading then decides
+     * the state at once, so returning to the app while moving locks video apps on the first GPS fix.
+     */
+    fun markStale() {
+        stale = true
+        candidateSince = null
+    }
+
     fun onSpeed(kmh: Float, atMs: Long): Boolean {
+        if (stale) {
+            stale = false
+            if (kmh > startKmh) isDriving = true else if (kmh < stopKmh) isDriving = false
+            return isDriving
+        }
         val wantsChange = if (isDriving) kmh < stopKmh else kmh > startKmh
         if (!wantsChange) {
             candidateSince = null

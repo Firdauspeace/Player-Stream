@@ -46,4 +46,24 @@ class DrivingDetectorTest {
         d.onSpeed(15f, 0)
         assertFalse(d.onSpeed(15f, 6_000))
     }
+
+    @Test fun afterResumeFirstFastReadingDrivesImmediately() {
+        val d = DrivingDetector()
+        d.markStale()
+        assertTrue(d.onSpeed(40f, 100_000))
+    }
+
+    @Test fun afterResumeFirstStillReadingParksImmediately() {
+        val d = driving()
+        d.markStale()
+        assertFalse(d.onSpeed(0f, 100_000))
+    }
+
+    @Test fun afterResumeMiddleSpeedKeepsStateThenNormalRulesApply() {
+        val d = DrivingDetector()
+        d.markStale()
+        assertFalse(d.onSpeed(5f, 100_000))
+        d.onSpeed(40f, 101_000)
+        assertFalse(d.onSpeed(40f, 102_000))
+    }
 }

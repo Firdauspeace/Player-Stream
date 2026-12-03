@@ -12,12 +12,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import kotlinx.coroutines.delay
 
 const val GOOGLE_URL = "https://www.google.com"
 
 private const val PAUSE_MEDIA_JS = "document.querySelectorAll('video,audio').forEach(function(m){m.pause();})"
 
-/** In-app Google. While [paused] (driving) all page media is paused and the WebView is suspended. */
+/**
+ * In-app Google. While [paused] (driving) every video/audio element is paused once a second, so a video
+ * cannot be restarted while moving; searching and reading stay usable.
+ */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun GoogleWebView(paused: Boolean, modifier: Modifier = Modifier, onExit: () -> Unit = {}) {
@@ -41,11 +45,9 @@ fun GoogleWebView(paused: Boolean, modifier: Modifier = Modifier, onExit: () -> 
     }
     LaunchedEffect(paused, webView) {
         val wv = webView ?: return@LaunchedEffect
-        if (paused) {
+        while (paused) {
             wv.evaluateJavascript(PAUSE_MEDIA_JS, null)
-            wv.onPause()
-        } else {
-            wv.onResume()
+            delay(1_000)
         }
     }
 }

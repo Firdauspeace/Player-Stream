@@ -1,6 +1,9 @@
 package com.playerstream.app.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -76,7 +79,7 @@ fun PlayerStreamScreen(state: UiState, actions: AppActions = AppActions()) {
             actions.onConsumeMessage()
         }
     }
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
         Row(Modifier.fillMaxSize()) {
             Rail(current = state.destination, onSelect = actions.onNavigate)
             Box(Modifier.weight(1f).fillMaxSize()) {

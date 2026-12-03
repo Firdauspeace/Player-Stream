@@ -63,4 +63,33 @@ class DrivingMonitorTest {
         deliver(fix(20f))
         assertEquals(72, m.speedKmh.value)
     }
+
+    @Test fun gpsSwitchedOffShowsLocationOff() {
+        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+        shadowOf(lm).setProviderEnabled(LocationManager.GPS_PROVIDER, false)
+        val m = DrivingMonitor(app, 10f).apply { start() }
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(DriveStatus.LOCATION_OFF, m.status.value)
+    }
+
+    @Test fun gpsSwitchedOnLaterLeavesLocationOff() {
+        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+        shadowOf(lm).setProviderEnabled(LocationManager.GPS_PROVIDER, false)
+        val m = DrivingMonitor(app, 10f).apply { start() }
+        shadowOf(lm).setProviderEnabled(LocationManager.GPS_PROVIDER, true)
+        shadowOf(Looper.getMainLooper()).idle()
+        deliver(fix(0f))
+        assertEquals(DriveStatus.PARKED, m.status.value)
+    }
+
+    @Test fun returningWhileMovingLocksOnFirstFix() {
+        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+        shadowOf(lm).setProviderEnabled(LocationManager.GPS_PROVIDER, true)
+        val m = DrivingMonitor(app, 10f).apply { start() }
+        deliver(fix(0f))
+        m.stop()
+        m.start()
+        deliver(fix(20f))
+        assertEquals(DriveStatus.DRIVING, m.status.value)
+    }
 }

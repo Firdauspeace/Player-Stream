@@ -30,7 +30,20 @@ class DrivingMonitor(context: Context, thresholdKmh: Float) {
 
     private var listening = false
 
-    private val listener = LocationListener { location: Location -> onLocation(location) }
+    private val listener = object : LocationListener {
+        override fun onLocationChanged(location: Location) = onLocation(location)
+        override fun onProviderEnabled(provider: String) {
+            if (_status.value == DriveStatus.LOCATION_OFF) _status.value = currentStatus()
+        }
+        override fun onProviderDisabled(provider: String) {
+            _status.value = DriveStatus.LOCATION_OFF
+            _speedKmh.value = null
+        }
+    }
+
+    private var everStarted = false
+
+    private fun currentStatus() = if (detector.isDriving) DriveStatus.DRIVING else DriveStatus.PARKED
 
     fun setThreshold(kmh: Float) {
         detector.startKmh = kmh
@@ -44,7 +57,9 @@ class DrivingMonitor(context: Context, thresholdKmh: Float) {
             _speedKmh.value = null
             return
         }
-        _status.value = if (detector.isDriving) DriveStatus.DRIVING else DriveStatus.PARKED
+        if (everStarted) detector.markStale()
+        everStarted = true
+        _status.value = if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) currentStatus() else DriveStatus.LOCATION_OFF
         try {
             locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1_000L, 0f, listener, Looper.getMainLooper())
             listening = true
@@ -65,8 +80,8 @@ class DrivingMonitor(context: Context, thresholdKmh: Float) {
         if (!location.hasSpeed()) return
         val kmh = location.speed * 3.6f
         _speedKmh.value = kmh.roundToInt()
-        val driving = detector.onSpeed(kmh, SystemClock.elapsedRealtime())
-        _status.value = if (driving) DriveStatus.DRIVING else DriveStatus.PARKED
+        detector.onSpeed(kmh, SystemClock.elapsedRealtime())
+        _status.value = currentStatus()
     }
 
     private fun hasPermission(): Boolean =
