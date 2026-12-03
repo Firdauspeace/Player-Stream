@@ -84,4 +84,10 @@ class MainViewModelTest {
         vm.navigate(Destination.SETTINGS)
         assertEquals(Destination.SETTINGS, vm.state.value.destination)
     }
+
+    @Test fun selectSingleChangesTab() {
+        assertEquals(StreamApp.YOUTUBE, vm.state.value.selectedSingle)
+        vm.selectSingle(StreamApp.TIKTOK)
+        assertEquals(StreamApp.TIKTOK, vm.state.value.selectedSingle)
+    }
 }

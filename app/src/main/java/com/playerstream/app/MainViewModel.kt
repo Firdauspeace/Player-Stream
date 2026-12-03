@@ -27,6 +27,7 @@ data class UiState(
     val splitRight: StreamApp = StreamApp.YOUTUBE,
     val speedThresholdKmh: Int = 10,
     val language: String = LanguageManager.EN,
+    val selectedSingle: StreamApp = StreamApp.YOUTUBE,
     @StringRes val message: Int? = null,
 )
 
@@ -61,6 +62,12 @@ class MainViewModel(
         }
         rememberOpened(app)
         if (app == StreamApp.GOOGLE) navigate(Destination.GOOGLE) else launcher.launch(app, false)
+    }
+
+    /** Picks a tab. Leaving the Google page for another app's tab moves to the Single screen. */
+    fun selectSingle(app: StreamApp) = local.update {
+        val dest = if (it.destination == Destination.GOOGLE && app != StreamApp.GOOGLE) Destination.SINGLE else it.destination
+        it.copy(selectedSingle = app, destination = dest)
     }
 
     fun showMessage(@StringRes message: Int) = local.update { it.copy(message = message) }

@@ -25,13 +25,16 @@ import com.playerstream.app.ui.components.Destination
 import com.playerstream.app.ui.components.LocalClock
 import com.playerstream.app.ui.components.Rail
 import com.playerstream.app.ui.components.rememberLiveClock
+import com.playerstream.app.ui.screens.GoogleScreen
 import com.playerstream.app.ui.screens.HomeScreen
+import com.playerstream.app.ui.screens.SingleScreen
 import com.playerstream.app.ui.theme.PsColors
 
 /** Every user action the screens can raise. Defaults are no-ops so previews/tests stay short. */
 data class AppActions(
     val onNavigate: (Destination) -> Unit = {},
     val onOpen: (StreamApp) -> Unit = {},
+    val onSelectSingle: (StreamApp) -> Unit = {},
     val onConsumeMessage: () -> Unit = {},
 )
 
@@ -42,6 +45,7 @@ fun PlayerStreamApp(vm: MainViewModel) {
         AppActions(
             onNavigate = vm::navigate,
             onOpen = vm::openApp,
+            onSelectSingle = vm::selectSingle,
             onConsumeMessage = vm::consumeMessage,
         )
     }
@@ -66,6 +70,8 @@ fun PlayerStreamScreen(state: UiState, actions: AppActions = AppActions()) {
             Box(Modifier.weight(1f).fillMaxSize()) {
                 when (state.destination) {
                     Destination.HOME -> HomeScreen(state, actions.onOpen)
+                    Destination.SINGLE -> SingleScreen(state, actions.onSelectSingle, actions.onOpen)
+                    Destination.GOOGLE -> GoogleScreen(state, actions.onSelectSingle) { actions.onNavigate(Destination.HOME) }
                     else -> HomeScreen(state, actions.onOpen)
                 }
             }
