@@ -1,6 +1,6 @@
 # Player Stream — Reka Bentuk (v1)
 
-Tarikh: 2026-12-03 · Status: menunggu kelulusan
+Tarikh: 2026-12-03 · Status: diluluskan
 
 ## 1. Tujuan
 
@@ -15,6 +15,7 @@ Pengguna: pemilik Proton Saga MC3 yang guna Android Auto dari telefon. App ini j
 - **Single screen:** buka satu app penuh skrin.
 - **Split screen:** dua app sebelah-menyebelah (lalai: Maps + YouTube).
 - **Mod memandu:** bila kereta bergerak, app video dikunci; Maps, YouTube Music dan Google kekal boleh guna.
+- Dua bahasa: **English** dan **Bahasa Melayu**, boleh ditukar di Tetapan.
 - Fail APK yang boleh dipasang terus di telefon.
 
 ## 3. Bukan matlamat
@@ -55,7 +56,9 @@ Pengguna pilih **pendekatan 1**.
 - **Home:** grid 3×2 kad app, dengan baris **"Terakhir dibuka"** di bawah.
 - **Single:** tab 6 app di atas. Ketik tab untuk buka app itu penuh skrin.
 - **Split:** pilih dua app (lalai Maps + YouTube). Player Stream buka app pertama, kemudian app kedua di sebelah guna split screen Android (`FLAG_ACTIVITY_LAUNCH_ADJACENT`).
-- **Tetapan:** pasangan split lalai, had kelajuan mod memandu (lalai 10 km/j).
+- **Tetapan:** bahasa (English / Bahasa Melayu; lalai ikut bahasa telefon, kalau bukan Melayu guna English), pasangan split lalai, had kelajuan mod memandu (lalai 10 km/j).
+
+**Bahasa:** semua teks dalam `strings.xml` (`values/` = English, `values-ms/` = Melayu). Tukar bahasa terus dalam app guna `AppCompatDelegate.setApplicationLocales`, dan pilihan disimpan selepas app ditutup.
 
 **Cara setiap app dibuka**
 - **Google:** WebView di dalam Player Stream (google.com), dengan butang kembali dan bar tab.
